@@ -17,12 +17,10 @@
 package org.dash.wallet.common.data.entity
 
 import androidx.room.Entity
-import org.dash.wallet.common.data.TaxCategory
 
 @Entity(tableName = "address_metadata", primaryKeys = ["address", "isInput"])
 data class AddressMetadata(
     var address: String,
     var isInput: Boolean,
-    var taxCategory: TaxCategory,
     var service: String
 )

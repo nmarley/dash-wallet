@@ -214,13 +214,6 @@ fun TransactionMetadataSettingsScreen(
                         title = stringResource(R.string.transaction_metadata_payment_category)
                     )
                     DashCheckbox(
-                        checked = filterState.saveTaxCategory,
-                        onCheckedChange = {
-                            viewModel.updatePreferences(filterState.copy(saveTaxCategory = it))
-                        },
-                        title = stringResource(R.string.transaction_metadata_tax_category)
-                    )
-                    DashCheckbox(
                         checked = filterState.saveExchangeRates,
                         onCheckedChange = {
                             viewModel.updatePreferences(filterState.copy(saveExchangeRates = it))

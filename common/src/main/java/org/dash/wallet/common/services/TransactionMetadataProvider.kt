@@ -22,7 +22,6 @@ import kotlinx.coroutines.flow.Flow
 import org.bitcoinj.core.Sha256Hash
 import org.bitcoinj.core.Transaction
 import org.dash.wallet.common.data.PresentableTxMetadata
-import org.dash.wallet.common.data.TaxCategory
 import org.dash.wallet.common.data.entity.ExchangeRate
 import org.dash.wallet.common.data.entity.GiftCard
 import org.dash.wallet.common.data.entity.TransactionMetadata
@@ -31,7 +30,6 @@ interface TransactionMetadataProvider {
     suspend fun setTransactionMetadata(transactionMetadata: TransactionMetadata)
     suspend fun importTransactionMetadata(txId: Sha256Hash)
 
-    suspend fun setTransactionTaxCategory(txId: Sha256Hash, taxCategory: TaxCategory, isSyncingPlatform: Boolean = false)
     suspend fun setTransactionType(txId: Sha256Hash, type: Int, isSyncingPlatform: Boolean = false)
     suspend fun setTransactionExchangeRate(txId: Sha256Hash, exchangeRate: ExchangeRate, isSyncingPlatform: Boolean = false)
     suspend fun setTransactionMemo(txId: Sha256Hash, memo: String, isSyncingPlatform: Boolean = false)
@@ -67,56 +65,6 @@ interface TransactionMetadataProvider {
 
     fun observePresentableMetadata(): Flow<Map<Sha256Hash, PresentableTxMetadata>>
     suspend fun getIcon(iconId: Sha256Hash): Bitmap?
-
-    // Address methods
-    /**
-     * mark an address with a tax category.  This will replace existing data
-     *
-     * @param address the address to mark
-     * @param isInput the address is an input in a transaction
-     * @param taxCategory the tax category
-     * @param service the name of the service associated with this address
-     */
-    suspend fun markAddressWithTaxCategory(
-        address: String,
-        isInput: Boolean,
-        taxCategory: TaxCategory,
-        service: String
-    )
-
-    /**
-     * mark an address with a tax category if it hasn't been marked
-     *
-     * @param address the address to mark
-     * @param isInput the address is an input in a transaction
-     * @param taxCategory the tax category
-     * @param service the name of the service associated with this address
-     */
-    suspend fun maybeMarkAddressWithTaxCategory(
-        address: String,
-        isInput: Boolean,
-        taxCategory: TaxCategory,
-        service: String
-    ): Boolean
-
-    /**
-     * Same as [markAddressWithTaxCategory] but as a non-blocking call
-     */
-    fun markAddressAsync(address: String, isInput: Boolean, taxCategory: TaxCategory, service: String)
-
-    /**
-     * Mark a destination address as TransferOut
-     */
-    fun markAddressAsTransferOutAsync(address: String, service: String) {
-        markAddressAsync(address, false, TaxCategory.TransferOut, service)
-    }
-
-    /**
-     * Mark a receiving address as TransferIn
-     */
-    fun markAddressAsTransferInAsync(address: String, service: String) {
-        markAddressAsync(address, false, TaxCategory.TransferIn, service)
-    }
 
     /**
      * check if the tx metadata table has metadata for the given tx.

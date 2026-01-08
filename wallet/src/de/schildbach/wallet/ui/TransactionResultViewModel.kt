@@ -114,30 +114,6 @@ class TransactionResultViewModel @Inject constructor(
         }
     }
 
-    fun toggleTaxCategory() {
-        transaction.value?.let { tx ->
-            val metadata = _transactionMetadata.value // can be null if there is no metadata in the table
-
-            var currentTaxCategory = metadata?.taxCategory // can be null if user never specified a value
-
-            if (currentTaxCategory == null) {
-                val isOutgoing = tx.getValue(walletData.transactionBag).signum() < 0
-                currentTaxCategory = TaxCategory.getDefault(
-                    metadata?.value?.isPositive ?: !isOutgoing,
-                    metadata?.isTransfer ?: false
-                )
-            }
-            // toggle the tax category and save
-            val newTaxCategory = currentTaxCategory.toggle()
-            viewModelScope.launch(Dispatchers.IO) {
-                transactionMetadataProvider.setTransactionTaxCategory(
-                    tx.txId,
-                    newTaxCategory
-                )
-            }
-        }
-    }
-
     private suspend fun findContact(tx: Transaction) {
         // check hasIdentity since later we need blockchainIdentity
         if (!platformRepo.hasBlockchainIdentity) {

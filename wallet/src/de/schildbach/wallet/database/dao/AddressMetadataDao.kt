@@ -21,7 +21,6 @@ import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 import org.bitcoinj.core.Sha256Hash
 import org.dash.wallet.common.data.entity.AddressMetadata
-import org.dash.wallet.common.data.TaxCategory
 
 /**
  * @author Eric Britten
@@ -36,9 +35,6 @@ interface AddressMetadataDao {
 
     @Query("SELECT * FROM address_metadata WHERE address = :address AND isInput = 1")
     suspend fun loadSender(address: String): AddressMetadata?
-
-    @Query("INSERT into address_metadata (address, isInput, taxCategory, service) VALUES (:address, :isInput, :taxCategory, :service)")
-    suspend fun markAddress(address: String, isInput: Boolean, taxCategory: TaxCategory, service: String)
 
     @Query("SELECT * FROM address_metadata WHERE address = :address")
     fun observe(address: Sha256Hash): Flow<AddressMetadata?>

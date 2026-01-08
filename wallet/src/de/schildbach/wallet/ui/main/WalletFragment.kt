@@ -63,7 +63,6 @@ import de.schildbach.wallet.ui.payments.SweepWalletActivity
 import de.schildbach.wallet.ui.scan.ScanActivity
 import de.schildbach.wallet.ui.send.SendCoinsActivity
 import de.schildbach.wallet.ui.staking.StakingActivity
-import de.schildbach.wallet.ui.transactions.TaxCategoryExplainerDialogFragment
 import de.schildbach.wallet.ui.transactions.TransactionDetailsDialogFragment
 import de.schildbach.wallet.ui.util.InputParser.StringInputParser
 import de.schildbach.wallet.ui.verify.VerifySeedActivity
@@ -214,25 +213,6 @@ class WalletFragment : Fragment(R.layout.home_content) {
         viewModel.transactions.observe(viewLifecycleOwner) { refreshShortcutBar() }
         viewModel.isBlockchainSynced.observe(viewLifecycleOwner) { updateSyncState() }
         viewModel.isBlockchainSyncFailed.observe(viewLifecycleOwner) { updateSyncState() }
-
-        if (!configuration.hasDisplayedTaxCategoryExplainer) {
-            viewModel.observeMostRecentTransaction().observe(viewLifecycleOwner) { mostRecentTransaction: Transaction ->
-                log.info("most recent transaction: {}", mostRecentTransaction.txId)
-
-                if ((requireActivity() as? LockScreenActivity)?.lockScreenDisplayed != true &&
-                    WalletUtils.getTransactionDate(mostRecentTransaction).time >= configuration.taxCategoryInstallTime
-                ) {
-                    val dialogFragment: TaxCategoryExplainerDialogFragment =
-                        TaxCategoryExplainerDialogFragment.newInstance(mostRecentTransaction.txId)
-                    dialogFragment.show(requireActivity()) {
-                        val transactionDetailsDialogFragment: TransactionDetailsDialogFragment =
-                            TransactionDetailsDialogFragment.newInstance(mostRecentTransaction.txId)
-                        transactionDetailsDialogFragment.show(requireActivity())
-                    }
-                    configuration.setHasDisplayedTaxCategoryExplainer()
-                }
-            }
-        }
 
         viewModel.remindMetadata.observe(viewLifecycleOwner) { shouldRemind ->
             if (shouldRemind) {

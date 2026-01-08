@@ -57,9 +57,6 @@ interface TransactionMetadataDao {
     @Query("SELECT * FROM transaction_metadata WHERE timestamp <= :end and timestamp >= :start")
     fun observeByTimestampRange(start: Long, end: Long): Flow<List<TransactionMetadata>>
 
-    @Query("UPDATE transaction_metadata SET taxCategory = :taxCategory WHERE txid = :txId")
-    suspend fun updateTaxCategory(txId: Sha256Hash, taxCategory: TaxCategory)
-
     @Query("UPDATE transaction_metadata SET timestamp = :timestamp WHERE txid = :txId")
     suspend fun updateSentTime(txId: Sha256Hash, timestamp: Long)
 

@@ -157,7 +157,6 @@ class TransactionResultActivity : LockScreenActivity() {
         viewModel.transaction.filterNotNull().observe(this) { tx ->
             transactionResultViewBinder.setTransactionIcon(R.drawable.check_animated)
             contentBinding.openExplorerCard.setOnClickListener { viewOnExplorer(tx) }
-            contentBinding.taxCategoryLayout.setOnClickListener { viewOnTaxCategory() }
             binding.transactionCloseBtn.setOnClickListener {
                 onTransactionDetailsDismiss()
             }
@@ -239,7 +238,6 @@ class TransactionResultActivity : LockScreenActivity() {
             onTransactionDetailsDismiss()
         }
         contentBinding.reportIssueCard.setOnClickListener { showReportIssue() }
-        contentBinding.taxCategoryLayout.setOnClickListener { viewOnTaxCategory()}
         contentBinding.openExplorerCard.setOnClickListener { viewOnExplorer(tx) }
         contentBinding.addPrivateMemoBtn.setOnClickListener {
             viewModel.transaction?.value?.txId?.let { hash ->
@@ -251,11 +249,6 @@ class TransactionResultActivity : LockScreenActivity() {
 
         transactionResultViewBinder.setTransactionIcon(R.drawable.check_animated)
         transactionResultViewBinder.setOnRescanTriggered { rescanBlockchain() }
-    }
-
-    private fun viewOnTaxCategory() {
-        // this should eventually trigger the observer to update the view
-        viewModel.toggleTaxCategory()
     }
 
     private fun showReportIssue() {

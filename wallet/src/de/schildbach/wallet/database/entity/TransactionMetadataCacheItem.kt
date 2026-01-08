@@ -20,7 +20,6 @@ package de.schildbach.wallet.database.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.bitcoinj.core.Sha256Hash
-import org.dash.wallet.common.data.TaxCategory
 import org.dash.wallet.common.data.entity.GiftCard
 import org.dash.wallet.common.data.entity.TransactionMetadata
 
@@ -29,7 +28,7 @@ data class TransactionMetadataCacheItem(
     var cacheTimestamp: Long, // time added to the table
     var txId: Sha256Hash,
     var sentTimestamp: Long? = null,
-    var taxCategory: TaxCategory? = null,
+    var taxCategory: Any? = null,
     var currencyCode: String? = null,
     var rate: String? = null,
     var memo: String? = null,
@@ -70,7 +69,7 @@ data class TransactionMetadataCacheItem(
     )
 
     fun isNotEmpty(): Boolean {
-        return taxCategory != null || !memo.isNullOrEmpty() ||
+        return !memo.isNullOrEmpty() ||
             currencyCode != null || rate != null || service != null || customIconUrl != null ||
             giftCardNumber != null || giftCardPin != null || merchantName != null || originalPrice != null ||
             barcodeValue != null || barcodeFormat != null || merchantUrl != null
@@ -87,7 +86,7 @@ data class TransactionMetadataCacheItem(
             System.currentTimeMillis(),
             txId,
             sentTimestamp = if (sentTimestamp == other.sentTimestamp) null else sentTimestamp,
-            taxCategory = if (taxCategory == other.taxCategory) null else taxCategory,
+            taxCategory = null,
             currencyCode = if (currencyCode == other.currencyCode) null else currencyCode,
             rate = if (rate == other.rate) null else rate,
             memo = if (memo == other.memo) null else memo,
@@ -106,7 +105,6 @@ data class TransactionMetadataCacheItem(
     fun compare(currentItem: TransactionMetadata, giftCard: GiftCard?): Boolean {
         val txData =  txId == currentItem.txId &&
                 (this.memo ?: "") == currentItem.memo &&
-                this.taxCategory == currentItem.taxCategory &&
                 this.service == currentItem.service &&
                 this.currencyCode == currentItem.currencyCode &&
                 this.rate == currentItem.rate

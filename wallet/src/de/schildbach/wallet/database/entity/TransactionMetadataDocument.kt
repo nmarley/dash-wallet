@@ -18,7 +18,6 @@ package de.schildbach.wallet.database.entity
 
 import androidx.room.Entity
 import org.bitcoinj.core.Sha256Hash
-import org.dash.wallet.common.data.TaxCategory
 
 @Entity(tableName = "transaction_metadata_platform", primaryKeys = ["id", "txId"])
 data class TransactionMetadataDocument(
@@ -26,7 +25,7 @@ data class TransactionMetadataDocument(
     val timestamp: Long,
     var txId: Sha256Hash,
     var sentTimestamp: Long? = null,
-    var taxCategory: TaxCategory? = null,
+    var taxCategory: Any? = null,
     var currencyCode: String? = null,
     var rate: Double? = null,
     var memo: String? = null,

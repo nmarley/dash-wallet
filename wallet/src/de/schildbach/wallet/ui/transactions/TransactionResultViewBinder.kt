@@ -61,12 +61,6 @@ class TransactionResultViewBinder(
     private val iconSize = binding.root.context.resources.getDimensionPixelSize(R.dimen.transaction_details_icon_size)
     private val context by lazy { binding.root.context }
     private val resourceMapper = TxResourceMapper()
-    private val taxCategoryNames = mapOf(
-        TaxCategory.Income to R.string.tax_category_income,
-        TaxCategory.Expense to R.string.tax_category_expense,
-        TaxCategory.TransferIn to R.string.tax_category_transfer_in,
-        TaxCategory.TransferOut to R.string.tax_category_transfer_out
-    )
     private var onRescanTriggered: (() -> Unit)? = null
 
     private lateinit var transaction: Transaction
@@ -215,12 +209,6 @@ class TransactionResultViewBinder(
     }
 
     fun setTransactionMetadata(transactionMetadata: TransactionMetadata) {
-        val strResource = if (transactionMetadata.taxCategory != null) {
-            taxCategoryNames[transactionMetadata.taxCategory!!]
-        } else {
-            taxCategoryNames[transactionMetadata.defaultTaxCategory]
-        }
-
         binding.privateMemoText.text = transactionMetadata.memo
 
         if (transactionMetadata.memo.isNotEmpty()) {
@@ -230,8 +218,6 @@ class TransactionResultViewBinder(
             binding.privateMemoText.isVisible = false
             binding.addPrivateMemoBtn.setText(R.string.add_note)
         }
-
-        binding.taxCategory.text = context.getString(strResource!!)
 
         if (ServiceName.isDashSpend(transactionMetadata.service)) {
             iconRes = R.drawable.ic_gift_card_tx
@@ -317,7 +303,6 @@ class TransactionResultViewBinder(
             binding.feeContainer.isVisible = false
             binding.dateContainer.isVisible = false
             binding.openExplorerCard.isVisible = false
-            binding.openTaxCategoryCard.isVisible = false
             binding.dashAmount.setStrikeThru(true)
             binding.fiatValue.setStrikeThru(true)
             binding.transactionTitle.text = context.getText(R.string.transaction_failed_details)

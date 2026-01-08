@@ -53,16 +53,6 @@ interface TransactionMetadataChangeCacheDao {
     suspend fun getAllTransactionIds(): List<Sha256Hash>
 
     @Query(
-        """INSERT INTO transaction_metadata_cache (txId, cacheTimestamp, taxCategory) 
-           VALUES (:txId, :cacheTimestamp, :taxCategory)"""
-    )
-    suspend fun insertTaxCategory(
-        txId: Sha256Hash,
-        taxCategory: TaxCategory,
-        cacheTimestamp: Long = System.currentTimeMillis()
-    )
-
-    @Query(
         """INSERT INTO transaction_metadata_cache (txId, cacheTimestamp, sentTimestamp) 
            VALUES (:txId, :cacheTimestamp, :sentTimestamp)"""
     )
@@ -99,13 +89,13 @@ interface TransactionMetadataChangeCacheDao {
     )
 
     @Query(
-        """INSERT INTO transaction_metadata_cache (txId, cacheTimestamp, service, taxCategory, customIconUrl) 
-           VALUES (:txId, :cacheTimestamp, :service, :taxCategory, :customIconUrl)"""
+        """INSERT INTO transaction_metadata_cache (txId, cacheTimestamp, service, customIconUrl) 
+           VALUES (:txId, :cacheTimestamp, :service, :customIconUrl)"""
     )
     suspend fun markGiftCardTx(
         txId: Sha256Hash,
         service: String,
-        taxCategory: TaxCategory,
+        taxCategory: TaxCategory?,
         customIconUrl: String?,
         cacheTimestamp: Long = System.currentTimeMillis()
     )

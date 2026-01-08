@@ -21,7 +21,6 @@ import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import org.bitcoinj.core.Coin
 import org.bitcoinj.core.Sha256Hash
-import org.dash.wallet.common.data.TaxCategory
 import org.dash.wallet.common.transactions.TransactionCategory
 
 @Entity(tableName = "transaction_metadata")
@@ -30,7 +29,7 @@ data class TransactionMetadata(
     var timestamp: Long,
     var value: Coin,
     var type: TransactionCategory,
-    var taxCategory: TaxCategory? = null,
+    var taxCategory: Any? = null,
     var currencyCode: String? = null,
     var rate: String? = null,
     var memo: String = "",
@@ -43,11 +42,8 @@ data class TransactionMetadata(
     @Ignore
     val isTransfer = type.isTransfer
 
-    @Ignore
-    val defaultTaxCategory = TaxCategory.getDefault(value.isPositive, isTransfer)
-
     fun isNotEmpty(): Boolean {
-        return timestamp != 0L || taxCategory != null || memo.isNotEmpty() || currencyCode != null ||
+        return timestamp != 0L || memo.isNotEmpty() || currencyCode != null ||
             rate != null || service != null || customIconId != null
     }
 }

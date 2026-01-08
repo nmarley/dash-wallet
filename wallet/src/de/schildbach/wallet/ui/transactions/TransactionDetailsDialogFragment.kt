@@ -174,7 +174,6 @@ class TransactionDetailsDialogFragment : OffsetDialogFragment(R.layout.transacti
         transactionResultViewBinder.bind(tx, dashPayProfile)
         contentBinding.openExplorerCard.setOnClickListener { viewOnBlockExplorer() }
         contentBinding.reportIssueCard.setOnClickListener { showReportIssue() }
-        contentBinding.taxCategoryLayout.setOnClickListener { viewOnTaxCategory() }
         contentBinding.addPrivateMemoBtn.setOnClickListener {
             viewModel.transaction.value?.txId?.let { hash ->
                 PrivateMemoDialog().apply {
@@ -204,11 +203,6 @@ class TransactionDetailsDialogFragment : OffsetDialogFragment(R.layout.transacti
                 }
             }.show(requireActivity())
         }
-    }
-
-    private fun viewOnTaxCategory() {
-        // this should eventually trigger the observer to update the view
-        viewModel.toggleTaxCategory()
     }
 
     override fun onDismiss(dialog: DialogInterface) {

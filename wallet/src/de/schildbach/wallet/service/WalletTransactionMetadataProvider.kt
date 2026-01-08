@@ -91,7 +91,6 @@ class WalletTransactionMetadataProvider @Inject constructor(
             val platformSentTimestamp = transactionMetadataDocumentDao.getSentTimestamp(txId)
             val platformMemo = transactionMetadataDocumentDao.getTransactionMemo(txId)
             val platformService = transactionMetadataDocumentDao.getTransactionService(txId)
-            val platformTaxCategory = transactionMetadataDocumentDao.getTransactionTaxCategory(txId)
             val platformExchangeRate = transactionMetadataDocumentDao.getTransactionExchangeRate(txId)
 
             var rate: String? = null
@@ -126,7 +125,7 @@ class WalletTransactionMetadataProvider @Inject constructor(
                 updateTime,
                 txValue,
                 TransactionCategory.fromTransaction(type, txValue, isInternal),
-                taxCategory = platformTaxCategory?.let { TaxCategory.fromValue(it) },
+                taxCategory = null,
                 currencyCode = code,
                 rate = rate,
                 memo = myMemo,
@@ -218,15 +217,6 @@ class WalletTransactionMetadataProvider @Inject constructor(
         transactionMetadataDao.insert(transactionMetadata)
     }
 
-    override suspend fun setTransactionTaxCategory(txId: Sha256Hash, taxCategory: TaxCategory, isSyncingPlatform: Boolean) {
-        updateAndInsertIfNotExist(txId, isSyncingPlatform) {
-            transactionMetadataDao.updateTaxCategory(txId, taxCategory)
-            if (!isSyncingPlatform && shouldSaveToCache()) {
-                transactionMetadataChangeCacheDao.insertTaxCategory(txId, taxCategory)
-            }
-        }
-    }
-
     override suspend fun setTransactionSentTime(
         txId: Sha256Hash,
         timestamp: Long,
@@ -253,7 +243,7 @@ class WalletTransactionMetadataProvider @Inject constructor(
                 value = existing.value,
                 // update the rest from platform if not empty, otherwise keep existing
                 type = metadata.type.takeIf { it != TransactionCategory.Invalid } ?: existing.type,
-                taxCategory = metadata.taxCategory ?: existing.taxCategory,
+                taxCategory = null,
                 currencyCode = metadata.currencyCode ?: existing.currencyCode,
                 rate = metadata.rate ?: existing.rate,
                 memo = metadata.memo.ifEmpty { existing.memo },
@@ -323,13 +313,13 @@ class WalletTransactionMetadataProvider @Inject constructor(
         updateAndInsertIfNotExist(txId, false) {
             transactionMetadata = it.copy(
                 service = service,
-                taxCategory = TaxCategory.Expense
+                taxCategory = null
             )
             transactionMetadataDao.update(transactionMetadata)
             transactionMetadataChangeCacheDao.markGiftCardTx(
                 txId,
                 service,
-                TaxCategory.Expense,
+                null,
                 iconUrl
             )
         }
@@ -426,18 +416,7 @@ class WalletTransactionMetadataProvider @Inject constructor(
         }
 
         transactionMetadata = transactionMetadataDao.load(txId)
-        if (transactionMetadata != null && transactionMetadata.taxCategory == null) {
-            transactionMetadata.taxCategory = getDefaultTaxCategory(txId)
-        }
         return transactionMetadata
-    }
-
-    /**
-     * obtains the default tax category for transfers
-     */
-    private suspend fun getDefaultTaxCategory(txId: Sha256Hash): TaxCategory? {
-        val addressMetadata = getAddressMetadata(txId)
-        return addressMetadata?.taxCategory
     }
 
     private suspend fun getAddressMetadata(txId: Sha256Hash): AddressMetadata? {
@@ -494,18 +473,6 @@ class WalletTransactionMetadataProvider @Inject constructor(
 
     override suspend fun getAllTransactionMetadata(): List<TransactionMetadata> {
         val metadataList = transactionMetadataDao.load()
-
-        // look up the transaction metadata and merge with address metadata
-        for (metadata in metadataList) {
-            if (metadata.taxCategory == null) {
-                // if there is no user specified tax category, then look at address_metadata
-                val taxCategory = getDefaultTaxCategory(metadata.txId)
-
-                if (taxCategory != null) {
-                    metadata.taxCategory = taxCategory
-                }
-            }
-        }
         return metadataList
     }
     
@@ -546,62 +513,9 @@ class WalletTransactionMetadataProvider @Inject constructor(
         return null
     }
 
-    override suspend fun markAddressWithTaxCategory(
-        address: String,
-        isInput: Boolean,
-        taxCategory: TaxCategory,
-        service: String
-    ) {
-        // check to see if this address has been used before
-        // if it has been used before, that means the same address was used more than once
-        // possibly for two different services or actions.
-        // This may not matter as the default tax category is probably the same for each.
-        if (addressMetadataDao.exists(address, isInput)) {
-            log.info("address $address/$isInput was already added")
-        }
-
-        addressMetadataDao.markAddress(address, isInput, taxCategory, service)
-    }
-
-    override suspend fun maybeMarkAddressWithTaxCategory(
-        address: String,
-        isInput: Boolean,
-        taxCategory: TaxCategory,
-        service: String
-    ): Boolean {
-        return if (!addressMetadataDao.exists(address, isInput)) {
-            addressMetadataDao.markAddress(address, isInput, taxCategory, service)
-            true
-        } else {
-            false
-        }
-    }
-
-    override fun markAddressAsync(
-        address: String,
-        isInput: Boolean,
-        taxCategory: TaxCategory,
-        service: String
-    ) {
-        syncScope.launch(Dispatchers.IO) {
-            markAddressWithTaxCategory(address, isInput, taxCategory, service)
-        }
-    }
-
-    override suspend fun exists(txId: Sha256Hash): Boolean {
-        return transactionMetadataDao.exists(txId)
-    }
-
     override fun observeTransactionMetadata(txId: Sha256Hash): Flow<TransactionMetadata?> {
         return transactionMetadataDao.observe(txId)
             .distinctUntilChanged()
-            .map { transactionMetadata ->
-                // if there is no user specified tax category, then look at address_metadata
-                if (transactionMetadata != null && transactionMetadata.taxCategory == null) {
-                    transactionMetadata.taxCategory = getDefaultTaxCategory(txId)
-                }
-                transactionMetadata
-            }
     }
 
     private fun updateIcon(txId: Sha256Hash, iconUrl: String) {
